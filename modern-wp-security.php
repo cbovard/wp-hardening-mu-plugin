@@ -347,9 +347,10 @@ if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
 /**
  * Send security headers on front-end responses.
  *
- * - Strict-Transport-Security: HTTPS only (sent only over HTTPS). Starts at one
- *   week; raise max-age once HTTPS is confirmed stable everywhere. No
+ * - Strict-Transport-Security: HTTPS only (sent only over HTTPS). 180 days. No
  *   includeSubDomains, so other subdomains of the live domain aren't affected.
+ * - Referrer-Policy: full URL to this site, origin only to other HTTPS sites.
+ * - X-Content-Type-Options: nosniff, so browsers don't guess file types.
  * - X-Frame-Options + CSP frame-ancestors: no framing by other sites
  *   (clickjacking). The CSP header carries only frame-ancestors, so it doesn't
  *   restrict scripts or styles.
@@ -364,11 +365,13 @@ function modern_wp_security_send_headers() {
 	}
 
 	if ( is_ssl() ) {
-		header( 'Strict-Transport-Security: max-age=604800' );
+		header( 'Strict-Transport-Security: max-age=15552000' );
 	}
 
 	header( 'X-Frame-Options: SAMEORIGIN' );
 	header( "Content-Security-Policy: frame-ancestors 'self'" );
 	header( 'Cross-Origin-Opener-Policy: same-origin' );
+	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
+	header( 'X-Content-Type-Options: nosniff' );
 }
 add_action( 'send_headers', 'modern_wp_security_send_headers' );

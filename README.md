@@ -61,7 +61,13 @@ Least privilege turns that around: anonymous access is closed by default, and yo
 | Users sitemap | `/wp-sitemap-users-1.xml` | Removed |
 | Version / legacy metadata | Generator tag, RSD and WLW manifest links | Removed |
 | RSS / Atom feeds | On | **404** (see "Before you install") |
-| Security headers | None on the front end | HSTS (1 week, HTTPS only), `X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy: frame-ancestors 'self'`, `Cross-Origin-Opener-Policy: same-origin` |
+| Security headers | None on the front end | HSTS (180 days, HTTPS only), `X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy: frame-ancestors 'self'`, `Cross-Origin-Opener-Policy: same-origin`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff` |
+
+### Why these headers
+
+- **HSTS (`max-age=15552000`, 180 days):** once a browser sees it, it only loads the site over HTTPS. This stops someone on the same network from intercepting a plain-HTTP first request. A short `max-age` lets the protection lapse for visitors who don't return within it; 180 days is the minimum security scanners accept.
+- **`Referrer-Policy: strict-origin-when-cross-origin`:** links within the site send the full URL; links to other sites send only the domain, not the path or query string; HTTPS → HTTP sends nothing. Keeps page paths and query values from leaking to third parties.
+- **`X-Content-Type-Options: nosniff`:** the browser trusts the declared file type instead of guessing from the contents, so an uploaded file can't be run as a script it was never served as.
 
 ### How the REST block works
 
@@ -97,7 +103,7 @@ This plugin is strict on purpose. Check these on each site first:
 - **Jetpack, mobile apps or remote publishing** need XML-RPC. Remove section 6 if you use them.
 - **RSS feeds** are disabled. Remove the `do_feed_*` hooks in section 5 if the site publishes a feed.
 - **Embedding this site's posts elsewhere** (oEmbed) is disabled.
-- **HSTS** is set to one week. Raise `max-age` once HTTPS is confirmed everywhere.
+- **HSTS** is set to 180 days (`max-age=15552000`), without `includeSubDomains`. Only install on a site where HTTPS works everywhere: browsers that see the header will refuse plain HTTP for that long.
 
 ### Allowlisting a public REST route
 
